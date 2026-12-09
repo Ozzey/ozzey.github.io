@@ -1,0 +1,139 @@
+WEBVTT
+
+00:00.800 --> 00:04.778
+Touch by Trial: online reinforcement
+learning on a sensorless arm.
+
+00:08.600 --> 00:12.101
+Peg-in-hole, half a millimetre tighter
+than the original FMB.
+
+00:16.600 --> 00:19.386
+Two of the six shapes are unseen by every
+policy.
+
+00:20.400 --> 00:22.548
+The low-cost arm has no force sensor.
+
+00:22.900 --> 00:26.749
+Vision alone can't manage a fit this
+tight, so the insertion is blind.
+
+00:29.000 --> 00:33.094
+Every policy drives the same 200 Hz
+Cartesian impedance loop.
+
+00:38.100 --> 00:41.522
+Contact shows up as the current wrench,
+from the motor currents,
+
+00:41.522 --> 00:44.463
+or as the spring force: stiffness times
+setpoint error.
+
+00:44.813 --> 00:48.163
+At a 4 N push, the current wrench is too
+noisy for search,
+
+00:48.163 --> 00:49.762
+so we adopt the spring force.
+
+00:50.600 --> 00:54.423
+First, the scripted expert: hand-written
+skills at 200 Hz.
+
+00:54.800 --> 00:59.507
+Approach, make contact, spiral until the
+peg drops in, then insert and release.
+
+01:03.400 --> 01:06.747
+Its 30 demonstrations per shape become the
+training data.
+
+01:07.500 --> 01:12.061
+Next, three diffusion policies, cloned
+from those demonstrations, at 20 Hz.
+
+01:12.411 --> 01:15.371
+One sees only the arm's state, one adds
+the current wrench,
+
+01:15.371 --> 01:16.836
+one adds the spring force.
+
+01:17.186 --> 01:19.752
+Each predicts 16 steps and executes 8.
+
+01:24.700 --> 01:28.336
+When the search goes wrong, a policy can
+stall until it times out.
+
+01:30.500 --> 01:35.775
+Then RL-1, ours: soft actor-critic with
+RLPD, learning online on the real arm.
+
+01:36.125 --> 01:41.235
+Fifteen demonstrations per shape only
+bootstrap it; then 15 episodes per shape,
+
+01:41.235 --> 01:43.244
+with no fine-tuning in simulation.
+
+01:43.594 --> 01:46.319
+It picks the setpoint, the stiffness and a
+slight tilt.
+
+01:52.500 --> 01:55.151
+All three on the same cylinder, in real
+time.
+
+01:55.501 --> 01:58.172
+RL-1 is in; the other two are still
+searching.
+
+02:03.500 --> 02:05.962
+Their search paths, from the same start
+offset.
+
+02:09.700 --> 02:15.030
+Median insertion time on hardware: 5.0 s
+for the expert, 4.2 s for diffusion,
+
+02:15.030 --> 02:16.762
+1.2 s for RL-1.
+
+02:17.500 --> 02:22.608
+Over 30 hardware trials, RL-1 matches the
+expert at 27 out of 30.
+
+02:22.958 --> 02:25.754
+The diffusion policies reach 15 to 17.
+
+02:26.104 --> 02:29.141
+On the two unseen shapes, both insert 8
+out of 10.
+
+02:29.491 --> 02:31.692
+The stage race shows where the time goes.
+
+02:38.000 --> 02:41.810
+Online RL, trained directly on a
+sensorless, low-cost arm,
+
+02:41.810 --> 02:44.799
+matches the expert and inserts four times
+faster.
+
+02:45.500 --> 02:49.529
+Finally, RL-2: an end-to-end demo, from
+grasp to insertion.
+
+02:52.100 --> 02:55.270
+Simulation ranks the methods but
+over-predicts success,
+
+02:55.270 --> 02:56.984
+so our claims rest on hardware.
+
+02:57.400 --> 02:58.626
+Thanks for watching.

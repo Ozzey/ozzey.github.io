@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f5f0" />
+    <meta name="description" content="Touch by Trial: online reinforcement learning for peg-in-hole insertion, trained directly on a low-cost robot arm that has no force/torque sensor." />
+    <meta property="og:title" content="Touch by Trial · Online RL on a Sensorless Arm" />
+    <meta property="og:description" content="Online RL trained on a sensorless low-cost arm matches the scripted expert (27/30) and inserts 4× faster. Video, results, poster, code and data." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ozzey.github.io/touch-by-trial/" />
+    <meta property="og:image" content="https://ozzey.github.io/touch-by-trial/assets/video-poster.jpg" />
+    <link rel="canonical" href="https://ozzey.github.io/touch-by-trial/" />
+    <title>Touch by Trial · Online RL on a Sensorless Arm</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;0,8..60,800;1,8..60,400;1,8..60,700&display=swap" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./script.js" type="module"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header" id="top">
+      <a class="portfolio-link" href="/"><span aria-hidden="true">↖</span> Aditya Narendra <span class="portfolio-label">/ Research</span></a>
+      <nav aria-label="Project navigation">
+        <a href="#video">Video</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#data">Code &amp; data</a>
+        <details class="research-menu">
+          <summary>More research</summary>
+          <div class="research-dropdown">
+            <a href="/papers/m4po/">M4PO</a>
+            <a href="/papers/eddies/">Eddies</a>
+            <a href="/papers/m3po/">M3PO</a>
+            <a href="/papers/kg-m3po/">KG-M3PO</a>
+            <a href="./" aria-current="page">Touch by Trial</a>
+          </div>
+        </details>
+        <a class="nav-code" href="https://github.com/asEmbodiedAISyst/2026Autumn-Team04">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero section-width" aria-labelledby="project-title">
+        <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Contact-rich manipulation · real-robot RL</p>
+        <h1 id="project-title"><span class="marker">Touch by Trial</span></h1>
+        <p class="paper-title">Online RL on a Sensorless Arm</p>
+        <p class="authors">Ali Abouzeid, Salamah Almazrouei, Quang Pham, and Aditya Narendra</p>
+        <p class="affiliation">Team04 · ROB7103/8103 Embodied AI · Mohamed bin Zayed University of Artificial Intelligence (MBZUAI), Abu Dhabi</p>
+        <p class="hero-summary">No force sensor. The arm learns the insertion from its own contact.</p>
+        <div class="resource-links">
+          <a class="button button-dark" href="#video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 11 7-11 7z" /></svg>Video</a>
+          <a class="button button-dark" href="./assets/touch-by-trial-poster.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M9 13h6M9 17h6" /></svg>Poster <span aria-hidden="true">↗</span></a>
+          <a class="button button-dark" href="https://github.com/asEmbodiedAISyst/2026Autumn-Team04/tree/main/code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-14-2 18" /></svg>Code <span aria-hidden="true">↗</span></a>
+          <a class="button button-light" href="#data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zm0 0v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" /></svg>Datasets &amp; logs</a>
+        </div>
+      </section>
+
+      <section class="demo-section section-width" id="video" aria-labelledby="video-title">
+        <div class="section-topline">
+          <h2 class="small-heading" id="video-title">The project in three minutes</h2>
+          <span class="micro-label"><span class="status-dot" aria-hidden="true"></span> Narrated · subtitles available</span>
+        </div>
+        <div class="demo-stage">
+          <video class="main-video" controls playsinline preload="metadata" poster="./assets/video-poster.jpg" aria-label="Touch by Trial project video: the task, the system, the sensing, the learning and the hardware results">
+            <source src="./assets/touch-by-trial.mp4" type="video/mp4" />
+            <track kind="subtitles" src="./assets/touch-by-trial.vtt" srclang="en" label="English" default />
+            <a href="./assets/touch-by-trial.mp4">Watch the project video</a>.
+          </video>
+        </div>
+        <p class="figure-note">3:00 · 720p web encode of the final project video. <a href="./assets/touch-by-trial.mp4" download>Download MP4</a> · <a href="./assets/touch-by-trial.vtt">Subtitles (VTT)</a></p>
+      </section>
+
+      <section class="metrics section-width" aria-label="Headline results">
+        <div class="metric"><p class="metric-number">27<span>/30</span></p><p class="metric-label">Hardware insertions by RL-1</p><p class="metric-detail">The same as the scripted expert</p></div>
+        <div class="metric"><p class="metric-number">1.2<span>s</span></p><p class="metric-label">Median time to insert</p><p class="metric-detail">Against 5.0 s for the expert: about 4× faster</p></div>
+        <div class="metric"><p class="metric-number">8<span>/10</span></p><p class="metric-label">On two unseen shapes</p><p class="metric-detail">Arch and double square, never trained on</p></div>
+        <p class="metrics-source">Six FMB shapes · 5 hardware trials per method and shape · <a href="#results">Evaluation details below <span aria-hidden="true">↓</span></a></p>
+      </section>
+
+      <section class="abstract section-width section-space" aria-labelledby="abstract-title">
+        <div class="section-heading"><p class="eyebrow">01 / The idea</p><h2 id="abstract-title">Feel the contact<br />through the <span class="marker">controller</span>.</h2>
+          <figure class="setup-figure"><img src="./assets/setup.webp" width="1400" height="779" loading="lazy" decoding="async" alt="The cell: a reBot B601-RS arm holding a capped peg above the blue FMB board with six pegs, and an iPhone on a stand used as the camera." /><figcaption>The cell: reBot B601-RS, FMB board and pegs, iPhone camera.</figcaption></figure>
+        </div>
+        <div class="prose">
+          <p class="lead">Tight insertion usually needs a force/torque sensor. This arm does not have one.</p>
+          <p>Touch by Trial studies contact-rich peg-in-hole insertion on a low-cost Seeed reBot B601-RS. A 200 Hz skill-based scripted expert collects demonstrations on the real arm, and three Diffusion Policies are cloned from them.</p>
+          <p><strong>RL-1</strong>, a SERL-style SAC/RLPD policy bootstrapped by behaviour cloning, is then trained online, directly on the hardware. It learns the arm’s friction and compliance from its own contact experience. The task is the FMB benchmark with the original board and pegs: six shapes, four seen in training and two unseen.</p>
+        </div>
+      </section>
+
+      <section class="method section-space" id="method" aria-labelledby="method-title">
+        <div class="section-width">
+          <div class="section-heading centered"><p class="eyebrow">02 / The method</p><h2 id="method-title">One impedance loop.<br />Two contact estimates. Five policies.</h2><p class="section-description">Every policy drives the same 200 Hz Cartesian impedance loop and returns a setpoint step and a stiffness.</p></div>
+          <figure class="architecture-figure">
+            <div class="architecture-toolbar"><span class="micro-label">Control and sensing loop</span><div><button class="text-button" id="architecture-toggle" type="button" hidden>Pause animation</button><a href="./assets/system.svg">Open full size <span aria-hidden="true">↗</span></a></div></div>
+            <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the whole figure →</p>
+            <div class="architecture" id="architecture"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 330" role="img" aria-labelledby="sys-t sys-d" class="system-diagram">
+<title id="sys-t">Touch by Trial control and sensing loop</title>
+<desc id="sys-d">The reBot B601-RS arm, which has no force sensor, exchanges pose and torque with a 200 Hz Cartesian impedance loop. The loop yields two contact estimates: a current wrench from the motor currents and a spring force from setpoint minus pose. The policy under test, a scripted expert, one of three Diffusion Policies, or RL-1, reads them and outputs a 7-D action of setpoint step and stiffness, which goes back into the loop.</desc>
+<style>
+.system-diagram text{font-family:"Source Serif 4","Source Serif Pro",Charter,"Iowan Old Style",Georgia,serif;fill:#14181d}
+.system-diagram .mut{fill:#5d646b;font-style:italic}
+.system-diagram .wire{fill:none;stroke-width:1.8}
+.system-diagram .flow{stroke-dasharray:7 6;animation:sysflow 1.6s linear infinite}
+@keyframes sysflow{to{stroke-dashoffset:-26}}
+@media (prefers-reduced-motion:reduce){.system-diagram .flow{animation:none;stroke-dasharray:none}}
+.system-diagram.paused .flow{animation-play-state:paused}
+</style>
+<rect width="1200" height="330" fill="#f6f5f0"/>
+<defs>
+<marker id="ah-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#14181d"/></marker>
+<marker id="ah-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#257de0"/></marker>
+<marker id="ah-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#00a383"/></marker>
+</defs>
+
+<!-- arm -->
+<rect x="18" y="92" width="176" height="126" rx="12" fill="#fff" stroke="#c9c7bb" stroke-width="1.5"/>
+<text x="106" y="128" text-anchor="middle" font-size="17" font-weight="700">reBot B601-RS</text>
+<text x="106" y="152" text-anchor="middle" font-size="13.5" class="mut">6 joints + gripper</text>
+<rect x="46" y="170" width="120" height="26" rx="13" fill="#fbeceb"/>
+<text x="106" y="188" text-anchor="middle" font-size="13" font-weight="600" style="fill:#b3261f">no force sensor</text>
+
+<!-- arm <-> loop -->
+<path class="wire flow" d="M194 138 H252" stroke="#14181d" marker-end="url(#ah-ink)"/>
+<text x="223" y="129" text-anchor="middle" font-size="12.5" class="mut">pose</text>
+<path class="wire flow" d="M252 176 H194" stroke="#14181d" marker-end="url(#ah-ink)"/>
+<text x="223" y="196" text-anchor="middle" font-size="12.5" class="mut">torque</text>
+
+<!-- impedance loop -->
+<rect x="254" y="92" width="170" height="126" rx="12" fill="#3e5c8a"/>
+<path d="M303 122 h10 l5 -8 l9 16 l9 -16 l9 16 l9 -16 l5 8 h10" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="339" y="152" text-anchor="middle" font-size="16" font-weight="700" style="fill:#fff">Cartesian</text>
+<text x="339" y="172" text-anchor="middle" font-size="16" font-weight="700" style="fill:#fff">impedance loop</text>
+<text x="339" y="198" text-anchor="middle" font-size="13.5" style="fill:#dfe7f3">200 Hz</text>
+
+<!-- sensing -->
+<path class="wire flow" d="M424 120 C460 120 466 104 506 104" stroke="#257de0" marker-end="url(#ah-blue)"/>
+<text x="462" y="90" text-anchor="middle" font-size="12.5" class="mut">motor currents</text>
+<rect x="508" y="80" width="176" height="48" rx="10" fill="#fff" stroke="#257de0" stroke-width="2"/>
+<text x="596" y="110" text-anchor="middle" font-size="16" font-weight="700">current wrench</text>
+<text x="596" y="160" text-anchor="middle" font-size="12.5" class="mut">contact, without a sensor</text>
+<path class="wire flow" d="M424 190 C460 190 466 206 506 206" stroke="#00a383" marker-end="url(#ah-teal)"/>
+<text x="462" y="232" text-anchor="middle" font-size="12.5" class="mut">setpoint − pose</text>
+<rect x="508" y="182" width="176" height="48" rx="10" fill="#e6f5f1" stroke="#00a383" stroke-width="2"/>
+<text x="596" y="212" text-anchor="middle" font-size="16" font-weight="700">spring force</text>
+
+<path class="wire flow" d="M684 104 H732" stroke="#257de0" marker-end="url(#ah-blue)"/>
+<path class="wire flow" d="M684 206 H732" stroke="#00a383" marker-end="url(#ah-teal)"/>
+
+<!-- policies -->
+<rect x="734" y="52" width="310" height="206" rx="12" fill="#fdf1f0" stroke="#d4352f" stroke-width="1.8"/>
+<text x="750" y="76" font-size="12.5" class="mut">policy under test</text>
+<rect x="748" y="88" width="282" height="44" rx="8" fill="#fff" stroke="#e2c9c7"/>
+<text x="762" y="115" font-size="15" font-weight="700">Scripted expert</text>
+<text x="1018" y="115" text-anchor="end" font-size="12" class="mut">spiral search skills</text>
+<rect x="748" y="142" width="282" height="44" rx="8" fill="#fff" stroke="#e2c9c7"/>
+<text x="762" y="169" font-size="15" font-weight="700">Diffusion Policy × 3</text>
+<text x="1018" y="169" text-anchor="end" font-size="12" class="mut">cloned from expert</text>
+<rect x="748" y="196" width="282" height="48" rx="8" fill="#d4352f"/>
+<text x="762" y="225" font-size="15.5" font-weight="700" style="fill:#fff">RL-1 (ours)</text>
+<text x="1018" y="225" text-anchor="end" font-size="12.5" font-style="italic" style="fill:#fff">online RL on the arm</text>
+
+<!-- action -->
+<path class="wire flow" d="M1044 155 H1064" stroke="#14181d" marker-end="url(#ah-ink)"/>
+<rect x="1066" y="116" width="122" height="78" rx="10" fill="#fff" stroke="#14181d" stroke-width="1.5"/>
+<text x="1127" y="146" text-anchor="middle" font-size="16" font-weight="700">7-D action</text>
+<g fill="#ef9a96"><rect x="1085" y="155" width="9" height="9" rx="2"/><rect x="1097" y="155" width="9" height="9" rx="2"/><rect x="1109" y="155" width="9" height="9" rx="2"/><rect x="1121" y="155" width="9" height="9" rx="2"/><rect x="1133" y="155" width="9" height="9" rx="2"/><rect x="1145" y="155" width="9" height="9" rx="2"/><rect x="1157" y="155" width="9" height="9" rx="2"/></g>
+<text x="1127" y="184" text-anchor="middle" font-size="12.5" class="mut">step + stiffness</text>
+
+<!-- return -->
+<path class="wire flow" d="M1127 194 V296 H339 V222" stroke="#14181d" marker-end="url(#ah-ink)"/>
+<rect x="556" y="284" width="352" height="24" fill="#f6f5f0"/>
+<text x="732" y="301" text-anchor="middle" font-size="13" class="mut">new setpoint and stiffness, back into the loop</text>
+</svg>
+</div>
+            <figcaption>Contact is estimated twice without extra hardware: from the motor currents, and from the impedance spring (stiffness × setpoint error).</figcaption>
+          </figure>
+          <div class="pillars">
+            <article class="pillar pillar-system">
+              <h3><span class="marker">System</span></h3>
+              <p class="pillar-sub">A 200 Hz Cartesian impedance loop on the host</p>
+              <ul>
+                <li>reBot B601-RS: 6 joints and a gripper, RobStride motors on CAN at 1 Mbit/s.</li>
+                <li>Inverse kinematics with gravity feed-forward; a 25 N push abort, torque clamp and speed guards.</li>
+                <li>Measured: 200.3 Hz median, 5.7 ms p99 tick over 150 hardware episodes.</li>
+              </ul>
+              <p class="pillar-claim">No F/T sensor: contact is felt through the impedance spring.</p>
+            </article>
+            <article class="pillar pillar-sensing">
+              <h3><span class="marker">Sensing</span></h3>
+              <p class="pillar-sub">Contact from the controller itself</p>
+              <ul>
+                <li><strong>Spring force:</strong> <i>F</i> = <i>K</i> (<i>x<sub>d</sub></i> − <i>x</i>), stiffness times setpoint error.</li>
+                <li><strong>Current wrench:</strong> <i>F</i> = <i>J</i><sup>−T</sup>(<i>τ</i> − <i>g</i>(<i>q</i>)), from the motor currents.</li>
+                <li>Current-wrench noise at a 4 N push: 1.9 / 0.5 / 1.3 N in x / y / z.</li>
+              </ul>
+              <p class="pillar-claim">The current wrench is too noisy for search: the spring force is adopted.</p>
+            </article>
+            <article class="pillar pillar-learning">
+              <h3><span class="marker">Learning</span></h3>
+              <p class="pillar-sub">From a scripted expert to online RL on the arm</p>
+              <ul>
+                <li>Scripted expert at 200 Hz: approach, contact, spiral search, insert, release. 30 demonstrations per shape.</li>
+                <li>Three Diffusion Policies at 20 Hz: proprio, + current wrench, + spring force.</li>
+                <li>RL-1 at 10 Hz: SAC/RLPD with a demo buffer and an online buffer, about 15 online episodes per shape.</li>
+              </ul>
+              <p class="pillar-claim">Behaviour cloning only bootstraps: RL-1 learns online on the arm.</p>
+            </article>
+          </div>
+          <figure class="result-figure sensing-figure"><a href="./assets/sensing_traces.png"><img src="./assets/sensing_traces.png" width="1500" height="625" loading="lazy" decoding="async" alt="Push force during one insertion. The current-wrench estimate is noisy around the spring-force estimate, which rises during approach and contact, stays flat during the spiral search and spikes at the insert." /></a><figcaption>Push force during one insertion: the current wrench (noisy) and the spring force.</figcaption></figure>
+        </div>
+      </section>
+
+      <section class="demo-section clips-section section-width section-space" id="demos" aria-labelledby="demo-title">
+        <div class="section-heading centered"><p class="eyebrow">03 / On the arm and in the replica</p><h2 id="demo-title">Watch it search, then <span class="marker">drop in</span>.</h2></div>
+        <div class="demo-stage">
+          <div class="demo-toolbar">
+            <div class="tab-list demo-tabs" data-tab-group="demos" role="tablist" aria-label="Clips">
+              <button class="tab" id="tab-expert" role="tab" aria-selected="true" aria-controls="panel-expert" tabindex="0">Expert <span>hardware</span></button>
+              <button class="tab" id="tab-rl2" role="tab" aria-selected="false" aria-controls="panel-rl2" tabindex="-1">RL-2 demo <span>hardware</span></button>
+              <button class="tab" id="tab-simrl" role="tab" aria-selected="false" aria-controls="panel-simrl" tabindex="-1">RL-1 <span>MuJoCo</span></button>
+              <button class="tab" id="tab-simbase" role="tab" aria-selected="false" aria-controls="panel-simbase" tabindex="-1">Baselines <span>MuJoCo</span></button>
+            </div>
+          </div>
+          <div class="demo-panel" id="panel-expert" role="tabpanel" aria-labelledby="tab-expert" tabindex="0">
+            <video controls muted loop playsinline preload="metadata" poster="./assets/real_expert_hexagon.jpg" aria-label="The scripted expert inserts the hexagon peg on the real arm">
+              <source src="./assets/real_expert_hexagon.mp4" type="video/mp4" />
+              <a href="./assets/real_expert_hexagon.mp4">Watch the scripted expert clip</a>.
+            </video>
+            <div class="demo-caption"><p><strong>Scripted expert on the arm.</strong> Hexagon peg, 3× speed. Spiral search until the peg drops in.</p></div>
+          </div>
+          <div class="demo-panel" id="panel-rl2" role="tabpanel" aria-labelledby="tab-rl2" tabindex="0" hidden>
+            <video controls muted loop playsinline preload="none" poster="./assets/real_rl2_four_pegs.jpg" aria-label="RL-2 approaches and inserts four pegs handed to the gripper on the real arm">
+              <source src="./assets/real_rl2_four_pegs.mp4" type="video/mp4" />
+              <a href="./assets/real_rl2_four_pegs.mp4">Watch the RL-2 live demo clip</a>.
+            </video>
+            <div class="demo-caption"><p><strong>RL-2 live demo on the arm.</strong> Four pegs handed to the gripper, 8× speed. End-to-end grasp, approach and insert; not part of the evaluated results.</p></div>
+          </div>
+          <div class="demo-panel" id="panel-simrl" role="tabpanel" aria-labelledby="tab-simrl" tabindex="0" hidden>
+            <video controls muted loop playsinline preload="none" poster="./assets/sim_rl1_six_shapes.jpg" aria-label="RL-1 inserts six peg shapes in the MuJoCo replica">
+              <source src="./assets/sim_rl1_six_shapes.mp4" type="video/mp4" />
+              <a href="./assets/sim_rl1_six_shapes.mp4">Watch the RL-1 simulation clip</a>.
+            </video>
+            <div class="demo-caption"><p><strong>RL-1 in the MuJoCo replica.</strong> Six shapes, 3× speed. The replica runs the same trial loop and controller as the hardware.</p></div>
+          </div>
+          <div class="demo-panel" id="panel-simbase" role="tabpanel" aria-labelledby="tab-simbase" tabindex="0" hidden>
+            <video controls muted loop playsinline preload="none" poster="./assets/sim_baselines.jpg" aria-label="The scripted expert and three Diffusion Policies insert the cylinder in the MuJoCo replica">
+              <source src="./assets/sim_baselines.mp4" type="video/mp4" />
+              <a href="./assets/sim_baselines.mp4">Watch the baselines simulation clip</a>.
+            </video>
+            <div class="demo-caption"><p><strong>Baselines in the replica.</strong> The scripted expert and the three Diffusion Policies on the cylinder.</p></div>
+          </div>
+        </div>
+        <noscript><p class="figure-note">JavaScript is off. Other clips: <a href="./assets/real_rl2_four_pegs.mp4">RL-2 demo</a> · <a href="./assets/sim_rl1_six_shapes.mp4">RL-1 in MuJoCo</a> · <a href="./assets/sim_baselines.mp4">baselines in MuJoCo</a>.</p></noscript>
+      </section>
+
+      <section class="results section-width section-space" id="results" aria-labelledby="results-title">
+        <div class="section-heading centered"><p class="eyebrow">04 / The evidence</p><h2 id="results-title">Matches the expert.<br /><span class="marker">Four times faster.</span></h2><p class="section-description">Online RL trained directly on a sensorless low-cost arm matches the scripted expert (27/30) and inserts about 4× faster.</p></div>
+        <div class="benchmark-context"><span class="context-label">Evaluation protocol</span><p>5 hardware trials per method and shape, from the same random 0–5 mm start offsets; success means the peg is at least 18 mm deep. Seen shapes: cylinder, rectangle, oval, hexagon. Unseen: arch, double square. The MuJoCo replica adds 40 trials per method and shape with a randomised plant.</p></div>
+
+        <figure class="chart-figure">
+          <div class="architecture-toolbar"><span class="micro-label">Success and time to insert, per method</span><div><a href="./assets/results.svg">Open SVG <span aria-hidden="true">↗</span></a><a href="./data/real/trials.csv" download>Trial data (CSV)</a></div></div>
+          <p class="scroll-hint" aria-hidden="true">Swipe sideways to see the whole figure →</p>
+          <div class="chart-scroll" role="region" aria-label="Results chart" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 452" role="img" aria-labelledby="res-t res-d" class="results-chart">
+<title id="res-t">Insertion success and time to insert, per method</title>
+<desc id="res-d">Success rate with Wilson 95% interval on hardware (30 trials per method) and in simulation (240 trials), and time to insert for every successful hardware trial. RL-1 and the scripted expert both insert 27 of 30 on hardware; RL-1 has a median of 1.2 s against 5.0 s.</desc>
+<style>.results-chart text{font-family:"Source Serif 4","Source Serif Pro",Charter,"Iowan Old Style",Georgia,serif;fill:#14181d}.results-chart .m{fill:#5d646b}.results-chart .hit{cursor:default}.results-chart .hit:hover .mark,.results-chart .hit:focus .mark{filter:brightness(.88)}.results-chart .dot:hover,.results-chart .dot:focus{fill-opacity:1;outline:none}</style>
+<defs>
+<pattern id="hatch-expert" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#ffffff"/><rect width="2.6" height="6" fill="#6a4ce2"/></pattern>
+<pattern id="hatch-diffusion-proprio" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#ffffff"/><rect width="2.6" height="6" fill="#f47230"/></pattern>
+<pattern id="hatch-diffusion-wrench" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#ffffff"/><rect width="2.6" height="6" fill="#257de0"/></pattern>
+<pattern id="hatch-diffusion-spring-force" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#ffffff"/><rect width="2.6" height="6" fill="#00a383"/></pattern>
+<pattern id="hatch-RL" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#ffffff"/><rect width="2.6" height="6" fill="#d4352f"/></pattern>
+<pattern id="hatch-legend" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#ffffff"/><rect width="2.6" height="6" fill="#5d646b"/></pattern>
+</defs>
+<g font-size="13"><rect x="182" y="14" width="26" height="12" rx="3" fill="#5d646b"/><text x="216" y="25">hardware (30 trials)</text><rect x="360" y="14" width="26" height="12" rx="3" fill="url(#hatch-legend)" stroke="#5d646b"/><text x="394" y="25">simulation (240)</text><text x="968" y="25" text-anchor="end" font-style="italic" class="m">median</text></g>
+<line x1="182.0" x2="182.0" y1="54" y2="402" stroke="#e3e2da"/>
+<text x="182.0" y="422" text-anchor="middle" font-size="13" class="m">0</text>
+<line x1="261.5" x2="261.5" y1="54" y2="402" stroke="#e3e2da"/>
+<text x="261.5" y="422" text-anchor="middle" font-size="13" class="m">25</text>
+<line x1="341.0" x2="341.0" y1="54" y2="402" stroke="#e3e2da"/>
+<text x="341.0" y="422" text-anchor="middle" font-size="13" class="m">50</text>
+<line x1="420.5" x2="420.5" y1="54" y2="402" stroke="#e3e2da"/>
+<text x="420.5" y="422" text-anchor="middle" font-size="13" class="m">75</text>
+<line x1="500.0" x2="500.0" y1="54" y2="402" stroke="#e3e2da"/>
+<text x="500.0" y="422" text-anchor="middle" font-size="13" class="m">100</text>
+<line x1="610.0" x2="610.0" y1="54" y2="402" stroke="#e3e2da"/>
+<text x="610.0" y="422" text-anchor="middle" font-size="13" class="m">0</text>
+<line x1="680.0" x2="680.0" y1="54" y2="402" stroke="#e3e2da"/>
+<text x="680.0" y="422" text-anchor="middle" font-size="13" class="m">5</text>
+<line x1="750.0" x2="750.0" y1="54" y2="402" stroke="#e3e2da"/>
+<text x="750.0" y="422" text-anchor="middle" font-size="13" class="m">10</text>
+<line x1="820.0" x2="820.0" y1="54" y2="402" stroke="#e3e2da"/>
+<text x="820.0" y="422" text-anchor="middle" font-size="13" class="m">15</text>
+<line x1="890.0" x2="890.0" y1="54" y2="402" stroke="#e3e2da"/>
+<text x="890.0" y="422" text-anchor="middle" font-size="13" class="m">20</text>
+<line x1="182" x2="500" y1="402" y2="402" stroke="#9a9d9f"/><line x1="610" x2="890" y1="402" y2="402" stroke="#9a9d9f"/>
+<text x="341.0" y="444" text-anchor="middle" font-size="14">success rate (%), Wilson 95% interval</text>
+<text x="750.0" y="444" text-anchor="middle" font-size="14">time to insert on hardware (s)</text>
+<text x="168" y="96" text-anchor="end" font-size="15">Scripted expert</text>
+<g class="hit" tabindex="0" data-tip="Scripted expert · hardware: 27/30 inserted (90%), Wilson 95% 0.74–0.97" aria-label="Scripted expert · hardware: 27/30 inserted (90%), Wilson 95% 0.74–0.97">
+<rect x="182" y="67" width="388" height="24" fill="transparent"/>
+<path class="mark" d="M182,70 H464.2 a4,4 0 0 1 4,4 V84 a4,4 0 0 1 -4,4 H182 Z" fill="#6a4ce2"/>
+<path d="M418.5,79.0 H489.0 M418.5,74.5 v9 M489.0,74.5 v9" stroke="#14181d" stroke-width="1.5" fill="none"/>
+<text x="496.0" y="83.5" font-size="13">27/30</text></g>
+<g class="hit" tabindex="0" data-tip="Scripted expert · simulation: 240/240 inserted (100%), Wilson 95% 0.98–1.00" aria-label="Scripted expert · simulation: 240/240 inserted (100%), Wilson 95% 0.98–1.00">
+<rect x="182" y="89" width="388" height="20" fill="transparent"/>
+<path class="mark" d="M182,92 H496.0 a4,4 0 0 1 4,4 V102 a4,4 0 0 1 -4,4 H182 Z" fill="url(#hatch-expert)" stroke="#6a4ce2" stroke-width="1.2"/>
+<path d="M495.0,99.0 H500.0 M495.0,94.5 v9 M500.0,94.5 v9" stroke="#14181d" stroke-width="1.5" fill="none"/>
+<text x="507.0" y="103.0" font-size="11.5" class="m">240/240</text></g>
+<circle class="dot" tabindex="0" data-tip="Scripted expert · cylinder, trial 0: inserted in 14.3 s" aria-label="Scripted expert · cylinder, trial 0: inserted in 14.3 s" cx="809.6" cy="81.2" r="4.4" fill="#6a4ce2" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="Scripted expert · cylinder, trial 1: inserted in 11.1 s" aria-label="Scripted expert · cylinder, trial 1: inserted in 11.1 s" cx="764.8" cy="98.8" r="4.4" fill="#6a4ce2" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="Scripted expert · cylinder, trial 2: inserted in 4.5 s" aria-label="Scripted expert · cylinder, trial 2: inserted in 4.5 s" cx="672.4" cy="87.5" r="4.4" fill="#6a4ce2" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="Scripted expert · cylinder, trial 3: inserted in 4.5 s" aria-label="Scripted expert · cylinder, trial 3: inserted in 4.5 s" cx="672.9" cy="105.0" r="4.4" fill="#6a4ce2" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="Scripted expert · rectangle, trial 0: inserted in 9.4 s" aria-label="Scripted expert · rectangle, trial 0: inserted in 9.4 s" cx="741.8" cy="82.5" r="4.4" fill="#6a4ce2" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="Scripted expert · rectangle, trial 1: inserted in 3.7 s" aria-label="Scripted expert · rectangle, trial 1: inserted in 3.7 s" cx="661.5" cy="100.0" r="4.4" fill="#6a4ce2" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="Scripted expert · rectangle, trial 2: inserted in 3.6 s" aria-label="Scripted expert · rectangle, trial 2: inserted in 3.6 s" cx="660.3" cy="88.8" r="4.4" fill="#6a4ce2" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="Scripted expert · rectangle, trial 3: inserted in 4.4 s" aria-label="Scripted expert · rectangle, trial 3: inserted in 4.4 s" cx="671.9" cy="106.2" r="4.4" fill="#6a4ce2" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="Scripted expert · rectangle, trial 4: inserted in 3.8 s" aria-label="Scripted expert · rectangle, trial 4: inserted in 3.8 s" cx="663.5" cy="95.0" r="4.4" fill="#6a4ce2" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="Scripted expert · oval, trial 0: inserted in 10.1 s" aria-label="Scripted expert · oval, trial 0: inserted in 10.1 s" cx="751.4" cy="83.8" r="4.4" fill="#6a4ce2" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="Scripted expert · oval, trial 1: inserted in 4.4 s" aria-label="Scripted expert · oval, trial 1: inserted in 4.4 s" cx="671.2" cy="101.2" r="4.4" fill="#6a4ce2" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="Scripted expert · oval, trial 2: inserted in 3.8 s" aria-label="Scripted expert · oval, trial 2: inserted in 3.8 s" cx="663.6" cy="90.0" r="4.4" fill="#6a4ce2" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="Scripted expert · oval, trial 3: inserted in 4.1 s" aria-label="Scripted expert · oval, trial 3: inserted in 4.1 s" cx="667.4" cy="107.5" r="4.4" fill="#6a4ce2" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="Scripted expert · oval, trial 4: inserted in 9.3 s" aria-label="Scripted expert · oval, trial 4: inserted in 9.3 s" cx="740.4" cy="96.2" r="4.4" fill="#6a4ce2" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="Scripted expert · hexagon, trial 0: inserted in 4.6 s" aria-label="Scripted expert · hexagon, trial 0: inserted in 4.6 s" cx="673.8" cy="85.0" r="4.4" fill="#6a4ce2" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="Scripted expert · hexagon, trial 1: inserted in 6.2 s" aria-label="Scripted expert · hexagon, trial 1: inserted in 6.2 s" cx="696.4" cy="102.5" r="4.4" fill="#6a4ce2" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="Scripted expert · hexagon, trial 2: inserted in 6.2 s" aria-label="Scripted expert · hexagon, trial 2: inserted in 6.2 s" cx="696.2" cy="91.2" r="4.4" fill="#6a4ce2" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="Scripted expert · hexagon, trial 3: inserted in 5.8 s" aria-label="Scripted expert · hexagon, trial 3: inserted in 5.8 s" cx="690.5" cy="108.8" r="4.4" fill="#6a4ce2" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="Scripted expert · hexagon, trial 4: inserted in 5.6 s" aria-label="Scripted expert · hexagon, trial 4: inserted in 5.6 s" cx="688.1" cy="97.5" r="4.4" fill="#6a4ce2" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="Scripted expert · arch, trial 1: inserted in 13.2 s" aria-label="Scripted expert · arch, trial 1: inserted in 13.2 s" cx="794.6" cy="92.5" r="4.4" fill="#6a4ce2" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="Scripted expert · arch, trial 2: inserted in 4.5 s" aria-label="Scripted expert · arch, trial 2: inserted in 4.5 s" cx="672.7" cy="81.2" r="4.4" fill="#6a4ce2" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="Scripted expert · arch, trial 3: inserted in 4.8 s" aria-label="Scripted expert · arch, trial 3: inserted in 4.8 s" cx="677.7" cy="98.8" r="4.4" fill="#6a4ce2" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="Scripted expert · double square, trial 0: inserted in 5.1 s" aria-label="Scripted expert · double square, trial 0: inserted in 5.1 s" cx="681.9" cy="87.5" r="4.4" fill="#6a4ce2" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="Scripted expert · double square, trial 1: inserted in 5.0 s" aria-label="Scripted expert · double square, trial 1: inserted in 5.0 s" cx="680.7" cy="105.0" r="4.4" fill="#6a4ce2" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="Scripted expert · double square, trial 2: inserted in 10.0 s" aria-label="Scripted expert · double square, trial 2: inserted in 10.0 s" cx="749.6" cy="93.8" r="4.4" fill="#6a4ce2" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="Scripted expert · double square, trial 3: inserted in 7.9 s" aria-label="Scripted expert · double square, trial 3: inserted in 7.9 s" cx="721.0" cy="82.5" r="4.4" fill="#6a4ce2" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="Scripted expert · double square, trial 4: inserted in 3.5 s" aria-label="Scripted expert · double square, trial 4: inserted in 3.5 s" cx="658.4" cy="100.0" r="4.4" fill="#6a4ce2" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<line x1="680.7" x2="680.7" y1="75" y2="115" stroke="#14181d" stroke-width="3" stroke-linecap="round"/>
+<text x="968" y="100" text-anchor="end" font-size="15">5.0 s</text>
+<text x="168" y="164" text-anchor="end" font-size="15">DP proprio</text>
+<g class="hit" tabindex="0" data-tip="DP proprio · hardware: 15/30 inserted (50%), Wilson 95% 0.33–0.67" aria-label="DP proprio · hardware: 15/30 inserted (50%), Wilson 95% 0.33–0.67">
+<rect x="182" y="135" width="388" height="24" fill="transparent"/>
+<path class="mark" d="M182,138 H337.0 a4,4 0 0 1 4,4 V152 a4,4 0 0 1 -4,4 H182 Z" fill="#f47230"/>
+<path d="M287.4,147.0 H394.6 M287.4,142.5 v9 M394.6,142.5 v9" stroke="#14181d" stroke-width="1.5" fill="none"/>
+<text x="401.6" y="151.6" font-size="13">15/30</text></g>
+<g class="hit" tabindex="0" data-tip="DP proprio · simulation: 165/240 inserted (69%), Wilson 95% 0.63–0.74" aria-label="DP proprio · simulation: 165/240 inserted (69%), Wilson 95% 0.63–0.74">
+<rect x="182" y="157" width="388" height="20" fill="transparent"/>
+<path class="mark" d="M182,160 H396.6 a4,4 0 0 1 4,4 V170 a4,4 0 0 1 -4,4 H182 Z" fill="url(#hatch-diffusion-proprio)" stroke="#f47230" stroke-width="1.2"/>
+<path d="M381.2,167.0 H418.2 M381.2,162.5 v9 M418.2,162.5 v9" stroke="#14181d" stroke-width="1.5" fill="none"/>
+<text x="425.2" y="171.0" font-size="11.5" class="m">165/240</text></g>
+<circle class="dot" tabindex="0" data-tip="DP proprio · cylinder, trial 0: inserted in 3.4 s" aria-label="DP proprio · cylinder, trial 0: inserted in 3.4 s" cx="657.1" cy="149.2" r="4.4" fill="#f47230" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP proprio · cylinder, trial 4: inserted in 3.7 s" aria-label="DP proprio · cylinder, trial 4: inserted in 3.7 s" cx="662.2" cy="161.8" r="4.4" fill="#f47230" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP proprio · rectangle, trial 2: inserted in 7.7 s" aria-label="DP proprio · rectangle, trial 2: inserted in 7.7 s" cx="717.6" cy="156.8" r="4.4" fill="#f47230" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP proprio · rectangle, trial 3: inserted in 3.0 s" aria-label="DP proprio · rectangle, trial 3: inserted in 3.0 s" cx="652.6" cy="174.2" r="4.4" fill="#f47230" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP proprio · oval, trial 1: inserted in 2.7 s" aria-label="DP proprio · oval, trial 1: inserted in 2.7 s" cx="648.1" cy="169.2" r="4.4" fill="#f47230" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP proprio · oval, trial 3: inserted in 19.7 s" aria-label="DP proprio · oval, trial 3: inserted in 19.7 s" cx="885.5" cy="175.5" r="4.4" fill="#f47230" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP proprio · oval, trial 4: inserted in 3.2 s" aria-label="DP proprio · oval, trial 4: inserted in 3.2 s" cx="654.4" cy="164.2" r="4.4" fill="#f47230" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP proprio · hexagon, trial 2: inserted in 5.2 s" aria-label="DP proprio · hexagon, trial 2: inserted in 5.2 s" cx="682.4" cy="159.2" r="4.4" fill="#f47230" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP proprio · hexagon, trial 4: inserted in 9.4 s" aria-label="DP proprio · hexagon, trial 4: inserted in 9.4 s" cx="742.2" cy="165.5" r="4.4" fill="#f47230" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP proprio · arch, trial 0: inserted in 9.0 s" aria-label="DP proprio · arch, trial 0: inserted in 9.0 s" cx="735.6" cy="154.2" r="4.4" fill="#f47230" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP proprio · arch, trial 1: inserted in 17.1 s" aria-label="DP proprio · arch, trial 1: inserted in 17.1 s" cx="849.0" cy="171.8" r="4.4" fill="#f47230" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP proprio · arch, trial 4: inserted in 14.2 s" aria-label="DP proprio · arch, trial 4: inserted in 14.2 s" cx="809.4" cy="166.8" r="4.4" fill="#f47230" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP proprio · double square, trial 2: inserted in 1.8 s" aria-label="DP proprio · double square, trial 2: inserted in 1.8 s" cx="634.5" cy="161.8" r="4.4" fill="#f47230" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP proprio · double square, trial 3: inserted in 1.6 s" aria-label="DP proprio · double square, trial 3: inserted in 1.6 s" cx="632.5" cy="150.5" r="4.4" fill="#f47230" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP proprio · double square, trial 4: inserted in 1.5 s" aria-label="DP proprio · double square, trial 4: inserted in 1.5 s" cx="631.5" cy="168.0" r="4.4" fill="#f47230" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<line x1="662.2" x2="662.2" y1="143" y2="183" stroke="#14181d" stroke-width="3" stroke-linecap="round"/>
+<text x="968" y="168" text-anchor="end" font-size="15">3.7 s</text>
+<text x="168" y="232" text-anchor="end" font-size="15">DP + wrench</text>
+<g class="hit" tabindex="0" data-tip="DP + wrench · hardware: 17/30 inserted (57%), Wilson 95% 0.39–0.73" aria-label="DP + wrench · hardware: 17/30 inserted (57%), Wilson 95% 0.39–0.73">
+<rect x="182" y="203" width="388" height="24" fill="transparent"/>
+<path class="mark" d="M182,206 H358.2 a4,4 0 0 1 4,4 V220 a4,4 0 0 1 -4,4 H182 Z" fill="#257de0"/>
+<path d="M306.6,215.0 H412.9 M306.6,210.5 v9 M412.9,210.5 v9" stroke="#14181d" stroke-width="1.5" fill="none"/>
+<text x="419.9" y="219.6" font-size="13">17/30</text></g>
+<g class="hit" tabindex="0" data-tip="DP + wrench · simulation: 164/240 inserted (68%), Wilson 95% 0.62–0.74" aria-label="DP + wrench · simulation: 164/240 inserted (68%), Wilson 95% 0.62–0.74">
+<rect x="182" y="225" width="388" height="20" fill="transparent"/>
+<path class="mark" d="M182,228 H395.3 a4,4 0 0 1 4,4 V238 a4,4 0 0 1 -4,4 H182 Z" fill="url(#hatch-diffusion-wrench)" stroke="#257de0" stroke-width="1.2"/>
+<path d="M379.8,235.0 H417.0 M379.8,230.5 v9 M417.0,230.5 v9" stroke="#14181d" stroke-width="1.5" fill="none"/>
+<text x="424.0" y="239.0" font-size="11.5" class="m">164/240</text></g>
+<circle class="dot" tabindex="0" data-tip="DP + wrench · cylinder, trial 0: inserted in 4.8 s" aria-label="DP + wrench · cylinder, trial 0: inserted in 4.8 s" cx="677.4" cy="217.2" r="4.4" fill="#257de0" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + wrench · cylinder, trial 4: inserted in 4.1 s" aria-label="DP + wrench · cylinder, trial 4: inserted in 4.1 s" cx="667.5" cy="229.8" r="4.4" fill="#257de0" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + wrench · rectangle, trial 2: inserted in 8.1 s" aria-label="DP + wrench · rectangle, trial 2: inserted in 8.1 s" cx="723.9" cy="224.8" r="4.4" fill="#257de0" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + wrench · rectangle, trial 3: inserted in 2.3 s" aria-label="DP + wrench · rectangle, trial 3: inserted in 2.3 s" cx="642.7" cy="242.2" r="4.4" fill="#257de0" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + wrench · oval, trial 1: inserted in 3.6 s" aria-label="DP + wrench · oval, trial 1: inserted in 3.6 s" cx="660.0" cy="237.2" r="4.4" fill="#257de0" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + wrench · oval, trial 2: inserted in 5.0 s" aria-label="DP + wrench · oval, trial 2: inserted in 5.0 s" cx="680.6" cy="226.0" r="4.4" fill="#257de0" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + wrench · oval, trial 3: inserted in 8.2 s" aria-label="DP + wrench · oval, trial 3: inserted in 8.2 s" cx="724.2" cy="243.5" r="4.4" fill="#257de0" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + wrench · oval, trial 4: inserted in 3.4 s" aria-label="DP + wrench · oval, trial 4: inserted in 3.4 s" cx="657.1" cy="232.2" r="4.4" fill="#257de0" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + wrench · hexagon, trial 2: inserted in 14.8 s" aria-label="DP + wrench · hexagon, trial 2: inserted in 14.8 s" cx="817.1" cy="227.2" r="4.4" fill="#257de0" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + wrench · hexagon, trial 4: inserted in 18.7 s" aria-label="DP + wrench · hexagon, trial 4: inserted in 18.7 s" cx="871.6" cy="233.5" r="4.4" fill="#257de0" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + wrench · arch, trial 1: inserted in 4.2 s" aria-label="DP + wrench · arch, trial 1: inserted in 4.2 s" cx="668.6" cy="239.8" r="4.4" fill="#257de0" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + wrench · arch, trial 3: inserted in 11.0 s" aria-label="DP + wrench · arch, trial 3: inserted in 11.0 s" cx="763.5" cy="217.2" r="4.4" fill="#257de0" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + wrench · arch, trial 4: inserted in 8.6 s" aria-label="DP + wrench · arch, trial 4: inserted in 8.6 s" cx="730.8" cy="234.8" r="4.4" fill="#257de0" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + wrench · double square, trial 1: inserted in 1.6 s" aria-label="DP + wrench · double square, trial 1: inserted in 1.6 s" cx="631.9" cy="241.0" r="4.4" fill="#257de0" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + wrench · double square, trial 2: inserted in 1.5 s" aria-label="DP + wrench · double square, trial 2: inserted in 1.5 s" cx="630.9" cy="229.8" r="4.4" fill="#257de0" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + wrench · double square, trial 3: inserted in 1.6 s" aria-label="DP + wrench · double square, trial 3: inserted in 1.6 s" cx="632.2" cy="218.5" r="4.4" fill="#257de0" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + wrench · double square, trial 4: inserted in 1.6 s" aria-label="DP + wrench · double square, trial 4: inserted in 1.6 s" cx="632.5" cy="236.0" r="4.4" fill="#257de0" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<line x1="668.6" x2="668.6" y1="211" y2="251" stroke="#14181d" stroke-width="3" stroke-linecap="round"/>
+<text x="968" y="236" text-anchor="end" font-size="15">4.2 s</text>
+<text x="168" y="300" text-anchor="end" font-size="15">DP + spring force</text>
+<g class="hit" tabindex="0" data-tip="DP + spring force · hardware: 16/30 inserted (53%), Wilson 95% 0.36–0.70" aria-label="DP + spring force · hardware: 16/30 inserted (53%), Wilson 95% 0.36–0.70">
+<rect x="182" y="271" width="388" height="24" fill="transparent"/>
+<path class="mark" d="M182,274 H347.6 a4,4 0 0 1 4,4 V288 a4,4 0 0 1 -4,4 H182 Z" fill="#00a383"/>
+<path d="M296.9,283.0 H403.9 M296.9,278.5 v9 M403.9,278.5 v9" stroke="#14181d" stroke-width="1.5" fill="none"/>
+<text x="410.9" y="287.6" font-size="13">16/30</text></g>
+<g class="hit" tabindex="0" data-tip="DP + spring force · simulation: 162/240 inserted (68%), Wilson 95% 0.61–0.73" aria-label="DP + spring force · simulation: 162/240 inserted (68%), Wilson 95% 0.61–0.73">
+<rect x="182" y="293" width="388" height="20" fill="transparent"/>
+<path class="mark" d="M182,296 H392.6 a4,4 0 0 1 4,4 V306 a4,4 0 0 1 -4,4 H182 Z" fill="url(#hatch-diffusion-spring-force)" stroke="#00a383" stroke-width="1.2"/>
+<path d="M377.1,303.0 H414.5 M377.1,298.5 v9 M414.5,298.5 v9" stroke="#14181d" stroke-width="1.5" fill="none"/>
+<text x="421.5" y="307.0" font-size="11.5" class="m">162/240</text></g>
+<circle class="dot" tabindex="0" data-tip="DP + spring force · cylinder, trial 0: inserted in 5.3 s" aria-label="DP + spring force · cylinder, trial 0: inserted in 5.3 s" cx="684.8" cy="285.2" r="4.4" fill="#00a383" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + spring force · cylinder, trial 1: inserted in 4.8 s" aria-label="DP + spring force · cylinder, trial 1: inserted in 4.8 s" cx="677.8" cy="302.8" r="4.4" fill="#00a383" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + spring force · cylinder, trial 4: inserted in 9.0 s" aria-label="DP + spring force · cylinder, trial 4: inserted in 9.0 s" cx="735.6" cy="297.8" r="4.4" fill="#00a383" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + spring force · rectangle, trial 2: inserted in 7.9 s" aria-label="DP + spring force · rectangle, trial 2: inserted in 7.9 s" cx="720.3" cy="292.8" r="4.4" fill="#00a383" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + spring force · rectangle, trial 3: inserted in 2.7 s" aria-label="DP + spring force · rectangle, trial 3: inserted in 2.7 s" cx="648.4" cy="310.2" r="4.4" fill="#00a383" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + spring force · oval, trial 1: inserted in 5.7 s" aria-label="DP + spring force · oval, trial 1: inserted in 5.7 s" cx="690.5" cy="305.2" r="4.4" fill="#00a383" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + spring force · oval, trial 2: inserted in 6.5 s" aria-label="DP + spring force · oval, trial 2: inserted in 6.5 s" cx="700.6" cy="294.0" r="4.4" fill="#00a383" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + spring force · oval, trial 3: inserted in 5.4 s" aria-label="DP + spring force · oval, trial 3: inserted in 5.4 s" cx="686.2" cy="311.5" r="4.4" fill="#00a383" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + spring force · oval, trial 4: inserted in 3.1 s" aria-label="DP + spring force · oval, trial 4: inserted in 3.1 s" cx="653.8" cy="300.2" r="4.4" fill="#00a383" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + spring force · hexagon, trial 0: inserted in 8.8 s" aria-label="DP + spring force · hexagon, trial 0: inserted in 8.8 s" cx="733.5" cy="306.5" r="4.4" fill="#00a383" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + spring force · hexagon, trial 2: inserted in 7.1 s" aria-label="DP + spring force · hexagon, trial 2: inserted in 7.1 s" cx="709.6" cy="312.8" r="4.4" fill="#00a383" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + spring force · arch, trial 3: inserted in 8.9 s" aria-label="DP + spring force · arch, trial 3: inserted in 8.9 s" cx="734.0" cy="285.2" r="4.4" fill="#00a383" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + spring force · double square, trial 1: inserted in 1.8 s" aria-label="DP + spring force · double square, trial 1: inserted in 1.8 s" cx="635.8" cy="309.0" r="4.4" fill="#00a383" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + spring force · double square, trial 2: inserted in 2.2 s" aria-label="DP + spring force · double square, trial 2: inserted in 2.2 s" cx="641.3" cy="297.8" r="4.4" fill="#00a383" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + spring force · double square, trial 3: inserted in 1.8 s" aria-label="DP + spring force · double square, trial 3: inserted in 1.8 s" cx="635.7" cy="286.5" r="4.4" fill="#00a383" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="DP + spring force · double square, trial 4: inserted in 1.9 s" aria-label="DP + spring force · double square, trial 4: inserted in 1.9 s" cx="637.1" cy="304.0" r="4.4" fill="#00a383" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<line x1="685.5" x2="685.5" y1="279" y2="319" stroke="#14181d" stroke-width="3" stroke-linecap="round"/>
+<text x="968" y="304" text-anchor="end" font-size="15">5.4 s</text>
+<text x="168" y="368" text-anchor="end" font-size="15" font-weight="700">RL-1 (ours)</text>
+<g class="hit" tabindex="0" data-tip="RL-1 (ours) · hardware: 27/30 inserted (90%), Wilson 95% 0.74–0.97" aria-label="RL-1 (ours) · hardware: 27/30 inserted (90%), Wilson 95% 0.74–0.97">
+<rect x="182" y="339" width="388" height="24" fill="transparent"/>
+<path class="mark" d="M182,342 H464.2 a4,4 0 0 1 4,4 V356 a4,4 0 0 1 -4,4 H182 Z" fill="#d4352f"/>
+<path d="M418.5,351.0 H489.0 M418.5,346.5 v9 M489.0,346.5 v9" stroke="#14181d" stroke-width="1.5" fill="none"/>
+<text x="496.0" y="355.6" font-size="13" font-weight="700">27/30</text></g>
+<g class="hit" tabindex="0" data-tip="RL-1 (ours) · simulation: 234/240 inserted (98%), Wilson 95% 0.95–0.99" aria-label="RL-1 (ours) · simulation: 234/240 inserted (98%), Wilson 95% 0.95–0.99">
+<rect x="182" y="361" width="388" height="20" fill="transparent"/>
+<path class="mark" d="M182,364 H488.1 a4,4 0 0 1 4,4 V374 a4,4 0 0 1 -4,4 H182 Z" fill="url(#hatch-RL)" stroke="#d4352f" stroke-width="1.2"/>
+<path d="M483.0,371.0 H496.3 M483.0,366.5 v9 M496.3,366.5 v9" stroke="#14181d" stroke-width="1.5" fill="none"/>
+<text x="503.3" y="375.0" font-size="11.5" class="m">234/240</text></g>
+<circle class="dot" tabindex="0" data-tip="RL-1 (ours) · cylinder, trial 0: inserted in 1.1 s" aria-label="RL-1 (ours) · cylinder, trial 0: inserted in 1.1 s" cx="625.8" cy="353.2" r="4.4" fill="#d4352f" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="RL-1 (ours) · cylinder, trial 1: inserted in 1.3 s" aria-label="RL-1 (ours) · cylinder, trial 1: inserted in 1.3 s" cx="628.0" cy="370.8" r="4.4" fill="#d4352f" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="RL-1 (ours) · cylinder, trial 2: inserted in 1.5 s" aria-label="RL-1 (ours) · cylinder, trial 2: inserted in 1.5 s" cx="630.8" cy="359.5" r="4.4" fill="#d4352f" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="RL-1 (ours) · cylinder, trial 3: inserted in 1.5 s" aria-label="RL-1 (ours) · cylinder, trial 3: inserted in 1.5 s" cx="630.5" cy="377.0" r="4.4" fill="#d4352f" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="RL-1 (ours) · cylinder, trial 4: inserted in 1.1 s" aria-label="RL-1 (ours) · cylinder, trial 4: inserted in 1.1 s" cx="626.1" cy="365.8" r="4.4" fill="#d4352f" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="RL-1 (ours) · rectangle, trial 1: inserted in 0.5 s" aria-label="RL-1 (ours) · rectangle, trial 1: inserted in 0.5 s" cx="617.2" cy="372.0" r="4.4" fill="#d4352f" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="RL-1 (ours) · rectangle, trial 2: inserted in 0.6 s" aria-label="RL-1 (ours) · rectangle, trial 2: inserted in 0.6 s" cx="618.7" cy="360.8" r="4.4" fill="#d4352f" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="RL-1 (ours) · rectangle, trial 3: inserted in 0.6 s" aria-label="RL-1 (ours) · rectangle, trial 3: inserted in 0.6 s" cx="618.5" cy="378.2" r="4.4" fill="#d4352f" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="RL-1 (ours) · rectangle, trial 4: inserted in 0.5 s" aria-label="RL-1 (ours) · rectangle, trial 4: inserted in 0.5 s" cx="617.1" cy="367.0" r="4.4" fill="#d4352f" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="RL-1 (ours) · oval, trial 0: inserted in 0.9 s" aria-label="RL-1 (ours) · oval, trial 0: inserted in 0.9 s" cx="622.0" cy="355.8" r="4.4" fill="#d4352f" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="RL-1 (ours) · oval, trial 1: inserted in 0.7 s" aria-label="RL-1 (ours) · oval, trial 1: inserted in 0.7 s" cx="620.4" cy="373.2" r="4.4" fill="#d4352f" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="RL-1 (ours) · oval, trial 2: inserted in 1.1 s" aria-label="RL-1 (ours) · oval, trial 2: inserted in 1.1 s" cx="626.1" cy="362.0" r="4.4" fill="#d4352f" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="RL-1 (ours) · oval, trial 3: inserted in 1.0 s" aria-label="RL-1 (ours) · oval, trial 3: inserted in 1.0 s" cx="624.7" cy="379.5" r="4.4" fill="#d4352f" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="RL-1 (ours) · oval, trial 4: inserted in 1.1 s" aria-label="RL-1 (ours) · oval, trial 4: inserted in 1.1 s" cx="625.7" cy="368.2" r="4.4" fill="#d4352f" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="RL-1 (ours) · hexagon, trial 0: inserted in 1.7 s" aria-label="RL-1 (ours) · hexagon, trial 0: inserted in 1.7 s" cx="633.4" cy="357.0" r="4.4" fill="#d4352f" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="RL-1 (ours) · hexagon, trial 1: inserted in 2.1 s" aria-label="RL-1 (ours) · hexagon, trial 1: inserted in 2.1 s" cx="639.8" cy="374.5" r="4.4" fill="#d4352f" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="RL-1 (ours) · hexagon, trial 2: inserted in 3.2 s" aria-label="RL-1 (ours) · hexagon, trial 2: inserted in 3.2 s" cx="655.5" cy="363.2" r="4.4" fill="#d4352f" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="RL-1 (ours) · hexagon, trial 3: inserted in 2.2 s" aria-label="RL-1 (ours) · hexagon, trial 3: inserted in 2.2 s" cx="641.3" cy="380.8" r="4.4" fill="#d4352f" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="RL-1 (ours) · hexagon, trial 4: inserted in 2.1 s" aria-label="RL-1 (ours) · hexagon, trial 4: inserted in 2.1 s" cx="639.8" cy="369.5" r="4.4" fill="#d4352f" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="RL-1 (ours) · arch, trial 1: inserted in 2.1 s" aria-label="RL-1 (ours) · arch, trial 1: inserted in 2.1 s" cx="638.8" cy="375.8" r="4.4" fill="#d4352f" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="RL-1 (ours) · arch, trial 2: inserted in 11.7 s" aria-label="RL-1 (ours) · arch, trial 2: inserted in 11.7 s" cx="774.2" cy="364.5" r="4.4" fill="#d4352f" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="RL-1 (ours) · arch, trial 3: inserted in 6.8 s" aria-label="RL-1 (ours) · arch, trial 3: inserted in 6.8 s" cx="705.5" cy="353.2" r="4.4" fill="#d4352f" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="RL-1 (ours) · arch, trial 4: inserted in 6.3 s" aria-label="RL-1 (ours) · arch, trial 4: inserted in 6.3 s" cx="697.5" cy="370.8" r="4.4" fill="#d4352f" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="RL-1 (ours) · double square, trial 0: inserted in 1.1 s" aria-label="RL-1 (ours) · double square, trial 0: inserted in 1.1 s" cx="624.8" cy="359.5" r="4.4" fill="#d4352f" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="RL-1 (ours) · double square, trial 1: inserted in 3.2 s" aria-label="RL-1 (ours) · double square, trial 1: inserted in 3.2 s" cx="655.0" cy="377.0" r="4.4" fill="#d4352f" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="RL-1 (ours) · double square, trial 2: inserted in 1.2 s" aria-label="RL-1 (ours) · double square, trial 2: inserted in 1.2 s" cx="626.6" cy="365.8" r="4.4" fill="#d4352f" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<circle class="dot" tabindex="0" data-tip="RL-1 (ours) · double square, trial 3: inserted in 1.1 s" aria-label="RL-1 (ours) · double square, trial 3: inserted in 1.1 s" cx="625.7" cy="354.5" r="4.4" fill="#d4352f" fill-opacity=".6" stroke="#ffffff" stroke-width="1"/>
+<line x1="626.6" x2="626.6" y1="347" y2="387" stroke="#14181d" stroke-width="3" stroke-linecap="round"/>
+<text x="968" y="372" text-anchor="end" font-size="15" font-weight="700">1.2 s</text>
+</svg></div>
+          <div class="chart-tip" id="chart-tip" role="status" hidden></div>
+          <figcaption>Bars: insertion success with the Wilson 95% interval, on hardware (solid, 30 trials) and in simulation (hatched, 240). Dots: every successful hardware insertion; the tick marks the median. Hover or focus a mark for its value.</figcaption>
+        </figure>
+
+        <div class="tab-list result-tabs" data-tab-group="results" role="tablist" aria-label="Result tables">
+          <button class="tab" id="tab-hw" role="tab" aria-selected="true" aria-controls="panel-hw" tabindex="0">Hardware</button>
+          <button class="tab" id="tab-sim" role="tab" aria-selected="false" aria-controls="panel-sim" tabindex="-1">Simulation</button>
+          <button class="tab" id="tab-trace" role="tab" aria-selected="false" aria-controls="panel-trace" tabindex="-1">One insertion, up close</button>
+        </div>
+
+        <div class="result-panel" id="panel-hw" role="tabpanel" aria-labelledby="tab-hw" tabindex="0">
+          <div class="result-summary"><div><h3>150 trials on the real arm</h3><p>102 inserted, 44 timeouts, 2 jams, 1 search failure, 1 dropout.</p></div><div class="result-callout"><strong>27/30</strong><span>RL-1, equal to the scripted expert</span></div></div>
+          <div class="table-scroll" role="region" aria-label="Hardware results" tabindex="0">
+            <table><caption>Hardware · successes out of 5 per shape · unseen shapes in italics</caption>
+              <thead><tr><th scope="col">Method</th><th scope="col">cyl.</th><th scope="col">rect.</th><th scope="col">oval</th><th scope="col">hex.</th><th scope="col"><i>arch</i></th><th scope="col"><i>dbl sq.</i></th><th scope="col">Seen</th><th scope="col">Unseen</th><th scope="col">All <span>Wilson 95%</span></th><th scope="col">Median t (s)</th></tr></thead>
+              <tbody>
+                <tr><th scope="row"><i class="key" style="--c:#6a4ce2"></i>Scripted expert</th><td>4/5</td><td>5/5</td><td>5/5</td><td>5/5</td><td>3/5</td><td>5/5</td><td>19/20</td><td>8/10</td><td>27/30 <span>0.74–0.97</span></td><td>5.0</td></tr>
+                <tr><th scope="row"><i class="key" style="--c:#f47230"></i>Diffusion Policy, proprio</th><td>2/5</td><td>2/5</td><td>3/5</td><td>2/5</td><td>3/5</td><td>3/5</td><td>9/20</td><td>6/10</td><td>15/30 <span>0.33–0.67</span></td><td>3.7</td></tr>
+                <tr><th scope="row"><i class="key" style="--c:#257de0"></i>Diffusion Policy, + wrench</th><td>2/5</td><td>2/5</td><td>4/5</td><td>2/5</td><td>3/5</td><td>4/5</td><td>10/20</td><td>7/10</td><td>17/30 <span>0.39–0.73</span></td><td>4.2</td></tr>
+                <tr><th scope="row"><i class="key" style="--c:#00a383"></i>Diffusion Policy, + spring force</th><td>3/5</td><td>2/5</td><td>4/5</td><td>2/5</td><td>1/5</td><td>4/5</td><td>11/20</td><td>5/10</td><td>16/30 <span>0.36–0.70</span></td><td>5.4</td></tr>
+                <tr class="highlight-row"><th scope="row"><i class="key" style="--c:#d4352f"></i>RL-1 (online RL on the arm)</th><td>5/5</td><td>4/5</td><td>5/5</td><td>5/5</td><td>4/5</td><td>4/5</td><td>19/20</td><td>8/10</td><td>27/30 <span>0.74–0.97</span></td><td>1.2</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="figure-note">Two shape sessions were restarted (expert / arch and spring force / hexagon); the first 5 episodes across a shape’s sessions count. Downloads: <a href="./data/real/success_rate.csv" download>success_rate.csv</a> · <a href="./data/real/trials.csv" download>trials.csv</a></p>
+        </div>
+
+        <div class="result-panel" id="panel-sim" role="tabpanel" aria-labelledby="tab-sim" tabindex="0" hidden>
+          <div class="result-summary"><div><h3>1,200 trials in the MuJoCo replica</h3><p>Same trial loop and controller; joint friction fitted on 73 hardware logs; randomised clearance, friction, hole shift, torque noise and latency.</p></div><div class="result-callout"><strong>234/240</strong><span>RL-1 in simulation</span></div></div>
+          <div class="table-scroll" role="region" aria-label="Simulation results" tabindex="0">
+            <table><caption>Simulation · successes out of 40 per shape · unseen shapes in italics</caption>
+              <thead><tr><th scope="col">Method</th><th scope="col">cyl.</th><th scope="col">rect.</th><th scope="col">oval</th><th scope="col">hex.</th><th scope="col"><i>arch</i></th><th scope="col"><i>dbl sq.</i></th><th scope="col">Seen</th><th scope="col">Unseen</th><th scope="col">All <span>Wilson 95%</span></th><th scope="col">Median t (s)</th></tr></thead>
+              <tbody>
+                <tr><th scope="row"><i class="key" style="--c:#6a4ce2"></i>Scripted expert</th><td>40</td><td>40</td><td>40</td><td>40</td><td>40</td><td>40</td><td>160/160</td><td>80/80</td><td>240/240 <span>0.98–1.00</span></td><td>4.3</td></tr>
+                <tr><th scope="row"><i class="key" style="--c:#f47230"></i>Diffusion Policy, proprio</th><td>30</td><td>28</td><td>24</td><td>22</td><td>33</td><td>28</td><td>104/160</td><td>61/80</td><td>165/240 <span>0.63–0.74</span></td><td>3.8</td></tr>
+                <tr><th scope="row"><i class="key" style="--c:#257de0"></i>Diffusion Policy, + wrench</th><td>29</td><td>25</td><td>23</td><td>23</td><td>32</td><td>32</td><td>100/160</td><td>64/80</td><td>164/240 <span>0.62–0.74</span></td><td>3.6</td></tr>
+                <tr><th scope="row"><i class="key" style="--c:#00a383"></i>Diffusion Policy, + spring force</th><td>33</td><td>17</td><td>25</td><td>20</td><td>35</td><td>32</td><td>95/160</td><td>67/80</td><td>162/240 <span>0.61–0.73</span></td><td>4.6</td></tr>
+                <tr class="highlight-row"><th scope="row"><i class="key" style="--c:#d4352f"></i>RL-1</th><td>40</td><td>39</td><td>40</td><td>39</td><td>40</td><td>36</td><td>158/160</td><td>76/80</td><td>234/240 <span>0.95–0.99</span></td><td>1.4</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="figure-note">The replica gives higher success than the hardware for most methods. It ranks the methods; the claims rest on hardware. Downloads: <a href="./data/sim/success_rate.csv" download>success_rate.csv</a> · <a href="./data/sim/trials.csv" download>trials.csv</a> · <a href="./data/benchmark.csv" download>benchmark.csv</a></p>
+        </div>
+
+        <div class="result-panel" id="panel-trace" role="tabpanel" aria-labelledby="tab-trace" tabindex="0" hidden>
+          <div class="result-summary"><div><h3>One insertion, two controllers</h3><p>Cylinder on hardware. RL-1 varies its stiffness and pushes through in 1.3 s; the expert spirals at a fixed stiffness for 4.5 s.</p></div><div class="result-callout"><strong>1.3 s</strong><span>against 4.5 s in this trial</span></div></div>
+          <div class="paired-figures">
+            <figure class="result-figure"><a href="./assets/insertion_profiles.png"><img src="./assets/insertion_profiles.png" width="1500" height="672" loading="lazy" decoding="async" alt="Insertion depth, descent speed, push force and vertical stiffness over time for RL-1 and the scripted expert on the cylinder. RL-1 reaches the 18 mm success depth at 1.3 s, the expert at 4.5 s." /></a><figcaption>Insertion depth, descent speed, push force and stiffness.</figcaption></figure>
+            <figure class="result-figure"><a href="./assets/search_paths.png"><img src="./assets/search_paths.png" width="1500" height="974" loading="lazy" decoding="async" alt="End-effector paths from the seeded start offset. The scripted expert traces a widening spiral; RL-1 takes a much shorter path to the hole." /></a><figcaption>End-effector path from the seeded start offset until the peg drops in.</figcaption></figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="hardware section-space" id="data" aria-labelledby="data-title">
+        <div class="section-width">
+          <div class="section-heading centered"><p class="eyebrow">05 / Take it apart</p><h2 id="data-title">Code, <span class="marker">datasets</span> and logs.</h2><p class="section-description">Everything behind the tables. Nothing needs to be downloaded separately: data, models and raw logs sit beside the code.</p></div>
+          <div class="resource-grid">
+            <a class="resource-card" href="https://github.com/asEmbodiedAISyst/2026Autumn-Team04/tree/main/code">
+              <span class="resource-kind">Code <span aria-hidden="true">↗</span></span><h3>SDK, controller, policies</h3>
+              <p>reBot SDK with the 200 Hz impedance controller, trial runner, scripted expert, Diffusion Policy, SAC/RLPD online learner and the MuJoCo replica.</p><span class="resource-path">code/</span></a>
+            <a class="resource-card" href="https://github.com/asEmbodiedAISyst/2026Autumn-Team04/tree/main/code/dataset">
+              <span class="resource-kind">Datasets <span aria-hidden="true">↗</span></span><h3>Real-robot demonstrations</h3>
+              <p><b>insert.npz</b> 163 expert insertions, 18.6 MB · <b>grasp.npz</b> 68 grasps, 11.8 MB · <b>approach.npz</b> 96 carries, 8.5 MB. Every episode is labelled with its skill and shape.</p><span class="resource-path">code/dataset/</span></a>
+            <a class="resource-card" href="https://github.com/asEmbodiedAISyst/2026Autumn-Team04/tree/main/code/logs">
+              <span class="resource-kind">Evaluation logs <span aria-hidden="true">↗</span></span><h3>Every trial, tick by tick</h3>
+              <p>150 hardware and 1,200 simulation trials: per-episode CSV, 200 Hz tick log, and a session record with the checkpoint hash, hole pose and offsets.</p><span class="resource-path">code/logs/real · code/logs/sim</span></a>
+            <a class="resource-card" href="https://github.com/asEmbodiedAISyst/2026Autumn-Team04/tree/main/code/checkpoints">
+              <span class="resource-kind">Checkpoints <span aria-hidden="true">↗</span></span><h3>Trained policies</h3>
+              <p>Diffusion Policy proprio / wrench / spring force, the RL-1 insertion agent with its buffer, and the RL-2 end-to-end bundle used in the live demo.</p><span class="resource-path">code/checkpoints/</span></a>
+            <a class="resource-card" href="https://github.com/asEmbodiedAISyst/2026Autumn-Team04/tree/main/code/hardware">
+              <span class="resource-kind">Hardware <span aria-hidden="true">↗</span></span><h3>Printable parts</h3>
+              <p>Peg caps, cap fingers, a wrist camera mount and ArUco tag sheets, print-ready.</p><span class="resource-path">code/hardware/</span></a>
+            <a class="resource-card" href="https://github.com/asEmbodiedAISyst/2026Autumn-Team04/blob/main/code/docs/dataset.md">
+              <span class="resource-kind">Docs <span aria-hidden="true">↗</span></span><h3>Formats and reproduction</h3>
+              <p>Dataset arrays and labels, the command list, the system description and how to re-run evaluation, training and the demos.</p><span class="resource-path">code/docs/</span></a>
+          </div>
+          <div class="downloads">
+            <div>
+              <h3>Hosted on this page</h3>
+              <ul class="download-list">
+                <li><a href="./data/benchmark.csv" download>benchmark.csv</a><span>simulation and hardware side by side, per method</span></li>
+                <li><a href="./data/real/success_rate.csv" download>real/success_rate.csv</a><span>hardware, per method and shape</span></li>
+                <li><a href="./data/real/trials.csv" download>real/trials.csv</a><span>hardware, one row per trial (150)</span></li>
+                <li><a href="./data/sim/success_rate.csv" download>sim/success_rate.csv</a><span>simulation, per method and shape</span></li>
+                <li><a href="./data/sim/trials.csv" download>sim/trials.csv</a><span>simulation, one row per trial (1,200)</span></li>
+                <li><a href="./assets/touch-by-trial-poster.pdf">Poster (PDF, A0)</a><span>16 MB</span></li>
+                <li><a href="./assets/touch-by-trial.mp4" download>Project video (MP4)</a><span>3:00, 7 MB</span></li>
+              </ul>
+            </div>
+            <div>
+              <h3>Rebuild the tables</h3>
+              <pre><code>git clone --recurse-submodules &lt;repository&gt;
+cd 2026Autumn-Team04/code
+pip install -r requirements.txt
+python main.py results</code></pre>
+              <p class="figure-note">Rebuilds every table from the raw logs in about a second; no robot needed. The code, datasets, checkpoints and logs are in the team’s course repository on GitHub, which is private: those links need access.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="poster-section section-width section-space" aria-labelledby="poster-title">
+        <div class="poster-layout">
+          <a class="poster-thumb" href="./assets/touch-by-trial-poster.pdf"><img src="./assets/poster.jpg" width="1400" height="1979" loading="lazy" decoding="async" alt="The Touch by Trial A0 poster: system, sensing, learning, and the hardware results table." /></a>
+          <div>
+            <p class="eyebrow">06 / The fine print</p><h2 id="poster-title">What this does <span class="marker">not</span> show.</h2>
+            <ul class="limits">
+              <li>5 hardware trials per method and shape, so the per-shape intervals are wide.</li>
+              <li>The peg starts in the gripper and the hole pose is taught by hand. Start offsets are 0–5 mm on a fixed board. The insertion policies use no vision.</li>
+              <li>Contact forces are estimates, from the impedance spring and from the motor currents.</li>
+              <li>The MuJoCo replica over-predicts success for most methods. It compares methods; it does not predict hardware success.</li>
+              <li>RL-2 and the iPhone vision run the live end-to-end demo. They are not part of the evaluated results.</li>
+            </ul>
+            <div class="resource-links left"><a class="button button-dark" href="./assets/touch-by-trial-poster.pdf">Open the poster <span aria-hidden="true">↗</span></a><a class="button button-light" href="https://github.com/asEmbodiedAISyst/2026Autumn-Team04">Course repository <span aria-hidden="true">↗</span></a></div>
+            <p class="figure-note credits">Built on <a href="https://github.com/Seeed-Projects/reBotArm_control_py">reBotArm_control_py</a> (Seeed Studio), <a href="https://github.com/tianrking/motorbridge">motorbridge</a>, Pinocchio, MuJoCo and PyTorch. Task, board and pegs: FMB (Luo et al., 2024). Methods implemented from their papers: Diffusion Policy (Chi et al., 2023), SERL (Luo et al., 2024), RLPD (Ball et al., 2023). The skill expert and the force-aware policies are inspired by TacDiffusion and 1 kHz skill-based insertion (Wu, Haddadin et al.).</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer section-width"><div><a class="footer-wordmark" href="#top">Touch by Trial<span aria-hidden="true">.</span></a><p>Online RL on a sensorless arm · Team04, ROB7103/8103 Embodied AI, MBZUAI, Autumn 2026.</p></div><div class="footer-meta"><a href="#top">Back to top <span aria-hidden="true">↑</span></a><p>More research: <a href="/papers/m4po/">M4PO</a> · <a href="/papers/eddies/">Eddies</a></p></div></footer>
+  </body>
+</html>

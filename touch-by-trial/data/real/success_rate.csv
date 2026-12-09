@@ -1,0 +1,6 @@
+method,cylinder,rectangle,oval,hexagon,arch,double_square,seen,unseen,all,rate,wilson95,median_t_s,median_push_max_N,outcomes
+expert,4/5,5/5,5/5,5/5,3/5,5/5,19/20 (0.76–0.99),8/10 (0.49–0.94),27/30,0.9,0.74–0.97,5.0,4.5,"{""inserted"": 27, ""search_failed"": 1, ""jammed"": 2}"
+diffusion-proprio,2/5,2/5,3/5,2/5,3/5,3/5,9/20 (0.26–0.66),6/10 (0.31–0.83),15/30,0.5,0.33–0.67,3.7,4.8,"{""inserted"": 15, ""timeout"": 15}"
+diffusion-wrench,2/5,2/5,4/5,2/5,3/5,4/5,10/20 (0.30–0.70),7/10 (0.40–0.89),17/30,0.567,0.39–0.73,4.2,4.8,"{""inserted"": 17, ""timeout"": 13}"
+diffusion-spring_force,3/5,2/5,4/5,2/5,1/5,4/5,11/20 (0.34–0.74),5/10 (0.24–0.76),16/30,0.533,0.36–0.70,5.4,4.9,"{""inserted"": 16, ""timeout"": 13, ""dropout"": 1}"
+RL,5/5,4/5,5/5,5/5,4/5,4/5,19/20 (0.76–0.99),8/10 (0.49–0.94),27/30,0.9,0.74–0.97,1.2,4.0,"{""inserted"": 27, ""timeout"": 3}"
